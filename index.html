@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>eSim Automated Tool Manager</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">🛠️</span>
+      <div>
+        <div class="brand-title">eSim Tool Manager</div>
+        <div class="brand-sub">Automated environment dashboard</div>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+      <button class="nav-item" data-page="detection">🔍 Tool Detection</button>
+      <button class="nav-item" data-page="installation">📦 Installation</button>
+      <button class="nav-item" data-page="configure">⚙️ Configure</button>
+      <button class="nav-item" data-page="reports">📄 Reports</button>
+      <button class="nav-item" data-page="logs">🧾 Logs</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>Package manager: <b>{{ package_manager }}</b></div>
+      <div>Platform: <b>{{ platform }}</b></div>
+      <div id="last-scan"></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="app-header">
+      <h1>eSim Automated Tool Manager</h1>
+      <p>Detect, install, and report on tools required for the eSim environment</p>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div class="metrics">
+        <div class="metric-card"><div class="metric-label">Total Tools</div><div class="metric-value" id="m-total">-</div></div>
+        <div class="metric-card"><div class="metric-label">Installed</div><div class="metric-value ok" id="m-installed">-</div></div>
+        <div class="metric-card"><div class="metric-label">Missing</div><div class="metric-value bad" id="m-missing">-</div></div>
+      </div>
+      <h3>Tool Status Overview</h3>
+      <div id="dash-cards" class="cards"></div>
+      <button id="refresh-dash">🔄 Refresh scan</button>
+    </section>
+
+    <!-- DETECTION -->
+    <section id="page-detection" class="page hidden">
+      <p class="hint">Equivalent to <code>esim-tool-manager list</code> / <code>esim-tool-manager check</code></p>
+      <div class="toolbar">
+        <label for="detect-tools">Tools to scan:</label>
+        <select id="detect-tools" multiple>
+          {% for t in tools %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        </select>
+        <button id="run-detection">Run detection</button>
+      </div>
+      <table id="detect-table">
+        <thead><tr><th>Tool</th><th>Status</th><th>Version</th><th>Path</th><th>Checked At</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="detect-suggestions"></div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="page-installation" class="page hidden">
+      <p class="hint">Equivalent to <code>esim-tool-manager install [--dry-run]</code></p>
+      <div class="toolbar">
+        <label for="install-tools">Tools:</label>
+        <select id="install-tools" multiple>
+          {% for t in tools %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        </select>
+        <label><input type="checkbox" id="dry-run" checked> Dry run</label>
+        <button id="run-install">🚀 Run installation</button>
+      </div>
+      <div id="install-results"></div>
+    </section>
+
+    <!-- CONFIGURE -->
+    <section id="page-configure" class="page hidden">
+      <p class="hint">Equivalent to <code>esim-tool-manager configure &lt;tool&gt; --path &lt;path&gt;</code></p>
+      <div class="form">
+        <label for="cfg-tool">Tool</label>
+        <select id="cfg-tool">{% for t in tools %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select>
+        <label for="cfg-path">Path</label>
+        <input id="cfg-path" placeholder="/usr/local/bin/kicad">
+        <button id="save-config">Save configuration</button>
+      </div>
+      <pre id="cfg-current"></pre>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="page-reports" class="page hidden">
+      <p class="hint">Equivalent to <code>esim-tool-manager report</code></p>
+      <button id="gen-report">📝 Generate report</button>
+      <a id="download-report" href="/api/report/download" style="display:none;">⬇️ Download report</a>
+      <pre id="report-content"></pre>
+    </section>
+
+    <!-- LOGS -->
+    <section id="page-logs" class="page hidden">
+      <div class="toolbar">
+        <label>Lines: <input type="number" id="log-lines" value="100" min="10" max="500"></label>
+        <button id="refresh-logs">Refresh</button>
+        <a id="download-logs" href="/api/logs/download">⬇️ Download log</a>
+        <button id="clear-logs">🗑️ Clear log</button>
+      </div>
+      <pre id="log-content"></pre>
+    </section>
+
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

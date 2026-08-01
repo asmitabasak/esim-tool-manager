@@ -1,2 +1,1 @@
-# requirements are minimal for the prototype
-
+flask>=3.0
