@@ -1,4 +1,4 @@
-"""
+ """
 CLI implementation for the eSim Automated Tool Manager.
 """
 
@@ -10,6 +10,8 @@ from datetime import datetime
 
 from .detector import detect_tools, DEFAULT_TOOLS
 from .installers import install_tool, suggest_install_command
+from .report_generator import generate_report
+from .logger import log_report
 
 
 def print_banner():
@@ -21,6 +23,7 @@ def print_banner():
 
 
 def main(argv=None):
+
     print_banner()
 
     parser = argparse.ArgumentParser(
@@ -30,6 +33,7 @@ def main(argv=None):
 
     sub = parser.add_subparsers(dest="cmd")
 
+    # List
     p_list = sub.add_parser(
         "list",
         help="List installed tools and their status"
@@ -41,6 +45,7 @@ def main(argv=None):
         help="Tools to list (default: all)"
     )
 
+    # Check
     p_check = sub.add_parser(
         "check",
         help="Check tool versions"
@@ -51,6 +56,7 @@ def main(argv=None):
         help="Tools to check (default: all)"
     )
 
+    # Install
     p_install = sub.add_parser(
         "install",
         help="Install or suggest installation commands"
@@ -74,6 +80,7 @@ def main(argv=None):
         help="Automatically confirm installation"
     )
 
+    # Configure
     p_config = sub.add_parser(
         "configure",
         help="Configure tool path"
@@ -81,6 +88,12 @@ def main(argv=None):
 
     p_config.add_argument("tool")
     p_config.add_argument("--path")
+
+    # Report
+    sub.add_parser(
+        "report",
+        help="Generate a complete system report"
+    )
 
     args = parser.parse_args(argv)
 
@@ -90,6 +103,7 @@ def main(argv=None):
         parser.print_help()
         return 1
 
+    # LIST
     if args.cmd == "list":
 
         wanted = args.tools or tools
@@ -108,6 +122,7 @@ def main(argv=None):
 
         return 0
 
+    # CHECK
     if args.cmd == "check":
 
         wanted = args.tools or tools
@@ -120,12 +135,14 @@ def main(argv=None):
             print("-" * 50)
 
             if info["found"]:
+
                 print(f"Tool      : {name}")
                 print("Status    : Installed")
                 print(f"Version   : {info['version']}")
                 print(f"Location  : {info['path']}")
 
             else:
+
                 print(f"Tool      : {name}")
                 print("Status    : Not Installed")
                 missing.append(name)
@@ -139,6 +156,7 @@ def main(argv=None):
 
         return 0
 
+    # INSTALL
     if args.cmd == "install":
 
         wanted = args.tools or tools
@@ -166,6 +184,7 @@ def main(argv=None):
 
         return 0
 
+    # CONFIGURE
     if args.cmd == "configure":
 
         if not args.path:
@@ -185,6 +204,19 @@ def main(argv=None):
             json.dump(config, file, indent=4)
 
         print(f"\nConfiguration saved to:\n{config_file}")
+
+        return 0
+
+    # REPORT
+    if args.cmd == "report":
+
+        report_file = generate_report()
+        log_report()
+
+        print("\n" + "=" * 60)
+        print("Report Generated Successfully")
+        print("=" * 60)
+        print(f"Report saved as: {report_file}")
 
         return 0
 
