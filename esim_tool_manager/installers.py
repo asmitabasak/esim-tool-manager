@@ -1,6 +1,8 @@
-"""Installer helpers: suggest commands and attempt to run them using common package managers.
+"""
+Installer Module
 
-This is a lightweight prototype that supports apt (Debian/Ubuntu), brew (macOS/Homebrew), and choco (Windows Chocolatey).
+Provides installation suggestions and installation support
+for tools required by the eSim environment.
 """
 
 import platform
@@ -9,64 +11,111 @@ import subprocess
 from typing import Tuple
 
 PACKAGE_MAP = {
+    "python": "python",
+    "git": "git",
     "kicad": "kicad",
     "ngspice": "ngspice",
     "gerbv": "gerbv",
 }
 
 
-def detect_pkg_manager():
-    system = platform.system()
+def detect_package_manager():
+    """Detect available package manager."""
+
+    if shutil.which("winget"):
+        return "winget"
+
     if shutil.which("apt"):
         return "apt"
+
     if shutil.which("brew"):
         return "brew"
+
     if shutil.which("choco"):
         return "choco"
-    # fallback guesses
+
+    system = platform.system()
+
+    if system == "Windows":
+        return "winget"
+
     if system == "Darwin":
         return "brew"
-    if system == "Windows":
-        return "choco"
+
+    if system == "Linux":
+        return "apt"
+
     return None
 
 
 def suggest_install_command(tool: str) -> str:
-    pkg = PACKAGE_MAP.get(tool, tool)
-    pm = detect_pkg_manager()
-    if pm == "apt":
-        return f"sudo apt update && sudo apt install -y {pkg}"
-    if pm == "brew":
-        return f"brew install {pkg}"
-    if pm == "choco":
-        return f"choco install -y {pkg}"
-    # generic
-    return f"Install {pkg} using your OS package manager"
+    """Return the recommended installation command."""
+
+    package = PACKAGE_MAP.get(tool, tool)
+
+    manager = detect_package_manager()
+
+    if manager == "winget":
+        return f"winget install {package}"
+
+    if manager == "apt":
+        return f"sudo apt update && sudo apt install -y {package}"
+
+    if manager == "brew":
+        return f"brew install {package}"
+
+    if manager == "choco":
+        return f"choco install -y {package}"
+
+    return f"Install {package} manually."
 
 
-def install_tool(tool: str, assume_yes: bool = False) -> Tuple[bool, str]:
-    """Attempt to install the given tool using detected package manager.
-    Returns (ok, output_or_error_message).
-    This will CALL system package manager commands; use with caution.
+def install_tool(tool: str, assume_yes=False) -> Tuple[bool, str]:
     """
-    pm = detect_pkg_manager()
-    if not pm:
-        return False, "No supported package manager detected on this system"
-    cmd = None
-    pkg = PACKAGE_MAP.get(tool, tool)
-    if pm == "apt":
-        cmd = ["/bin/sh", "-c", f"sudo apt update && sudo apt install -y {pkg}"]
-    elif pm == "brew":
-        cmd = ["brew", "install", pkg]
-    elif pm == "choco":
-        cmd = ["choco", "install", "-y", pkg]
+    Install a tool using the detected package manager.
+
+    Returns:
+        (success, output)
+    """
+
+    package = PACKAGE_MAP.get(tool, tool)
+
+    manager = detect_package_manager()
+
+    if manager is None:
+        return False, "No supported package manager detected."
+
+    if manager == "winget":
+        command = ["winget", "install", package]
+
+    elif manager == "apt":
+        command = [
+            "/bin/sh",
+            "-c",
+            f"sudo apt update && sudo apt install -y {package}"
+        ]
+
+    elif manager == "brew":
+        command = ["brew", "install", package]
+
+    elif manager == "choco":
+        command = ["choco", "install", "-y", package]
+
     else:
-        return False, "Unsupported package manager"
+        return False, "Unsupported package manager."
 
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True)
-        out = (p.stdout or "") + "\n" + (p.stderr or "")
-        ok = p.returncode == 0
-        return ok, out
-    except Exception as e:
-        return False, str(e)
+
+        process = subprocess.run(
+            command,
+            capture_output=True,
+            text=True
+        )
+
+        output = (process.stdout or "") + (process.stderr or "")
+
+        return process.returncode == 0, output
+
+    except Exception as error:
+
+        return False, str(error)
