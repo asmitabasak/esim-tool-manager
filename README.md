@@ -1,4 +1,4 @@
-q# 🚀 eSim Automated Tool Manager
+🚀 eSim Automated Tool Manager
 
 A Python-based command-line application developed for the **eSim Semester Long Internship – Autumn 2026**.
 
@@ -153,3 +153,6 @@ Report Generated Successfully.
 B.Tech Electronics & Communication Engineering
 
 Project developed as part of the **eSim Semester Long Internship Screening Task – Autumn 2026**.
+  ## 📹 Video Demonstration
+Check out a short video demonstration of the eSim Tool Manager CLI in action:
+* 🎬 [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1lRI-miJ9tii3SxfA7pIORBq546nAU_VF/view?usp=drivesdk)
