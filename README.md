@@ -156,3 +156,7 @@ Project developed as part of the **eSim Semester Long Internship Screening Task 
   ## 📹 Video Demonstration
 Check out a short video demonstration of the eSim Tool Manager CLI in action:
 * 🎬 [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1lRI-miJ9tii3SxfA7pIORBq546nAU_VF/view?usp=drivesdk)
+## 📄 Design Document & Demonstration
+* 📄 **Design Document:** [View eSim Tool Manager Design Document](https://ap.wps.com/cms/docs/d/cbCaek3k543ncLL0?sa=601.1074)
+* 📹 **Video Demonstration:** [Watch Video Demo on Google Drive](https://drive.google.com/file/d/1lRI-miJ9tii3SxfA7pIORBq546nAU_VF/view?usp=drivesdk)
+
